@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dev Roadmaps — Developer Learning Hub</title>
+<meta name="description" content="12 complete developer roadmaps. Track your progress across Frontend, Backend, DevOps, ML/AI, and more." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, #root { height: 100%; }
+  body {
+    background: #07080f;
+    font-family: 'Outfit', sans-serif;
+    color: #e2e8f0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #1e2236; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2a2f4a; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pop {
+    0%   { transform: scale(0); }
+    65%  { transform: scale(1.25); }
+    100% { transform: scale(1); }
+  }
+  @keyframes glow {
+    0%, 100% { opacity: .5; }
+    50%       { opacity: 1; }
+  }
+  .fu  { animation: fadeUp .35s cubic-bezier(.4,0,.2,1) both; }
+  .pop { animation: pop   .28s cubic-bezier(.34,1.56,.64,1) both; }
+
+  input:focus { outline: none; border-color: rgba(99,179,237,.4) !important; }
+  input::placeholder { color: #3d4a63; }
+
+  button { font-family: 'Outfit', sans-serif; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+<script>
+'use strict';
+const { useState, useEffect, useMemo, useCallback } = React;
+
+/* ─── ROADMAP DATA ──────────────────────────────────────────────────────── */
+const RM = [
+  {
+    id: 'frontend', label: 'Frontend Developer', icon: '⚡', color: '#38bdf8',
+    desc: 'Build beautiful, interactive user interfaces for the modern web',
+    phases: [
+      { title: 'Internet & Web Basics', items: ['How the internet works','HTTP & HTTPS protocols','DNS and domain names','How browsers render pages','Client vs server model','Web hosting & deployment basics'] },
+      { title: 'HTML Mastery', items: ['Document structure & DOCTYPE','Semantic HTML5 elements','Forms, inputs & validation','Accessibility (ARIA & a11y)','SEO & meta tags','Canvas & SVG basics'] },
+      { title: 'CSS & Styling', items: ['Selectors, specificity & cascade','Box model & display modes','Flexbox layout','CSS Grid','Responsive design & media queries','CSS custom properties','Animations & transitions','Tailwind CSS framework'] },
+      { title: 'JavaScript Core', items: ['Variables, types & operators','Functions, scope & closures','DOM manipulation','Events & the event loop','ES6+ (destructuring, modules, spread)','Promises & async/await','Fetch API & AJAX','Error handling & debugging'] },
+      { title: 'Frameworks & Tooling', items: ['React.js fundamentals','Vue.js or Svelte','Next.js / Nuxt.js (SSR & SSG)','TypeScript','State management (Redux, Zustand, Pinia)','Build tools (Vite, Webpack)','Testing (Jest, Playwright, Cypress)'] },
+      { title: 'Advanced & Career', items: ['Web performance optimization','Web security (XSS, CSRF, CSP)','Progressive Web Apps (PWA)','Web Components','CI/CD for frontend projects','Open source contributions','Building your portfolio'] }
+    ]
+  },
+  {
+    id: 'backend', label: 'Backend Developer', icon: '⚙️', color: '#34d399',
+    desc: 'Design robust server-side logic, databases, and scalable APIs',
+    phases: [
+      { title: 'Core Language', items: ['Node.js / Python / Go / Java / Rust','OOP principles & design patterns','Functional programming concepts','Error handling & debugging','Package management (npm, pip, cargo)','Writing clean, maintainable code'] },
+      { title: 'Databases', items: ['Relational DBs (PostgreSQL, MySQL)','SQL — joins, indexes, transactions','NoSQL (MongoDB, Redis, Cassandra)','ORMs (Prisma, SQLAlchemy, GORM)','Database design & normalization','Migrations & schema versioning'] },
+      { title: 'APIs & Communication', items: ['REST API design principles','GraphQL schemas & resolvers','gRPC & Protocol Buffers','WebSockets & real-time messaging','API authentication (JWT, OAuth 2.0)','Rate limiting & throttling'] },
+      { title: 'Architecture Patterns', items: ['Monolith vs microservices','Message queues (RabbitMQ, Kafka)','Caching strategies (Redis, CDN)','SOLID & clean architecture','Repository & service layer patterns','Event-driven architecture'] },
+      { title: 'Security & Performance', items: ['OWASP Top 10 vulnerabilities','Input validation & sanitization','Encryption, hashing & salting','SQL injection prevention','Load testing & profiling','Horizontal vs vertical scaling'] },
+      { title: 'Production & DevOps', items: ['Containerization with Docker','CI/CD pipeline setup','Monitoring, logging & tracing','Serverless functions','Database replication & sharding','System design fundamentals'] }
+    ]
+  },
+  {
+    id: 'fullstack', label: 'Full Stack Developer', icon: '🧩', color: '#a78bfa',
+    desc: 'End-to-end ownership — master both frontend and backend',
+    phases: [
+      { title: 'Frontend Foundation', items: ['HTML5, CSS3 & semantic markup','Flexbox & CSS Grid layouts','JavaScript ES6+ deep dive','React or Vue.js','TypeScript fundamentals','Responsive & accessible design'] },
+      { title: 'Backend Foundation', items: ['Node.js + Express or Django/FastAPI','REST & GraphQL APIs','PostgreSQL or MongoDB','Authentication & session management','Environment config & secrets','Structured error handling & logging'] },
+      { title: 'DevOps Essentials', items: ['Git & GitHub workflows (PRs, reviews)','Linux command line proficiency','Docker & containerization','Cloud deployment (Vercel, Railway, AWS)','Environment management','CI/CD pipeline basics'] },
+      { title: 'Full Stack Frameworks', items: ['Next.js (React full-stack)','Nuxt.js (Vue full-stack)','Remix','SvelteKit','T3 Stack (TypeScript, tRPC, Prisma)','Monorepo tooling (Turborepo, Nx)'] },
+      { title: 'Data, Auth & Real-time', items: ['ORMs (Prisma, Drizzle)','WebSocket servers','File uploads & S3 storage','Email services (Resend, SendGrid)','Background jobs & queues','Caching layer with Redis'] },
+      { title: 'Pro Level', items: ['System design fundamentals','API performance & optimization','Full test coverage strategy','Observability & structured logging','SaaS architecture patterns','Shipping & launching your own product'] }
+    ]
+  },
+  {
+    id: 'devops', label: 'DevOps / SRE', icon: '🚀', color: '#fb923c',
+    desc: 'Automate delivery pipelines and keep systems highly reliable',
+    phases: [
+      { title: 'Linux & Networking', items: ['Linux fundamentals & CLI mastery','Shell scripting (Bash/Zsh)','Networking (TCP/IP, DNS, HTTP/S)','File permissions & process management','Package managers (apt, yum, brew)','SSH, keys & secure tunneling'] },
+      { title: 'Version Control & CI/CD', items: ['Git branching strategies (GitFlow, trunk)','GitHub Actions & GitLab CI','Jenkins & build automation','ArgoCD & GitOps workflow','Pipeline as code (Jenkinsfile)','Artifact management & registries'] },
+      { title: 'Containers & Orchestration', items: ['Docker & Dockerfile best practices','Docker Compose for local environments','Kubernetes (pods, services, deployments)','Helm charts & package management','Service mesh (Istio, Linkerd)','Container image security scanning'] },
+      { title: 'Cloud Platforms', items: ['AWS core (EC2, S3, RDS, Lambda, VPC)','GCP or Azure fundamentals','Infrastructure as Code (Terraform)','CloudFormation / AWS CDK / Pulumi','Multi-cloud strategies','Cloud cost optimization & FinOps'] },
+      { title: 'Monitoring & Security', items: ['Prometheus & Grafana dashboards','ELK Stack (Elasticsearch, Logstash, Kibana)','Alerting, on-call & runbooks','DevSecOps & shift-left security','Secrets management (Vault, AWS SSM)','Vulnerability scanning & patching'] },
+      { title: 'SRE Practices', items: ['SLIs, SLOs & SLAs definition','Error budget management','Incident management & postmortems','Chaos engineering (Chaos Monkey, LitmusChaos)','Capacity planning & load forecasting','Toil reduction & reliability patterns'] }
+    ]
+  },
+  {
+    id: 'mobile', label: 'Mobile Developer', icon: '📱', color: '#f472b6',
+    desc: 'Create native and cross-platform mobile experiences',
+    phases: [
+      { title: 'Core Language', items: ['Swift for iOS native development','Kotlin for Android native development','Dart for Flutter (cross-platform)','React Native (JavaScript/TypeScript)','OOP & mobile design patterns','Debugging & profiling tools'] },
+      { title: 'UI Development', items: ['Native UI components & layouts','Auto Layout (iOS) / ConstraintLayout (Android)','Animations & gesture recognizers','Theming & dark mode support','Accessibility (VoiceOver, TalkBack)','Adaptive layouts for tablets'] },
+      { title: 'Data & State', items: ['Local storage (SQLite, CoreData, Room)','Shared preferences / UserDefaults','REST API & GraphQL integration','Offline-first architecture','State management (BLoC, Provider, Riverpod)','Reactive programming (RxSwift, Combine)'] },
+      { title: 'Platform Features', items: ['Push notifications (FCM, APNs)','Camera, photo library & media capture','Maps & location services','Biometric authentication','In-app purchases & subscriptions','Deep linking & universal links'] },
+      { title: 'Testing & Performance', items: ['Unit testing & snapshot tests','UI testing (XCUITest, Espresso)','Performance profiling & instruments','Memory leak detection','App size & binary optimization','Network layer caching'] },
+      { title: 'Publishing & Growth', items: ['App Store & Google Play publishing','Code signing & provisioning profiles','Analytics (Firebase, Mixpanel)','Crash reporting (Sentry, Crashlytics)','OTA updates (Expo EAS, CodePush)','CI/CD with Fastlane'] }
+    ]
+  },
+  {
+    id: 'datascience', label: 'Data Scientist', icon: '📊', color: '#fbbf24',
+    desc: 'Extract insights and drive business decisions with data',
+    phases: [
+      { title: 'Mathematics & Statistics', items: ['Linear algebra (vectors, matrices, eigenvalues)','Calculus & optimization (gradients)','Probability theory & distributions','Statistical inference & estimation','Bayesian thinking','Hypothesis testing & p-values'] },
+      { title: 'Programming', items: ['Python (NumPy, Pandas, SciPy)','R for statistical analysis','SQL for complex analytical queries','Jupyter notebooks workflow','Data structures & algorithms','Git version control for notebooks'] },
+      { title: 'Data Wrangling', items: ['Data cleaning & preprocessing','Handling nulls, outliers & duplicates','Feature engineering','Data transformation & normalization','Web scraping & API data collection','Big data tools (Spark, Dask)'] },
+      { title: 'Machine Learning', items: ['Supervised learning (regression, classification)','Unsupervised (clustering, PCA, t-SNE)','Model evaluation & cross-validation','Hyperparameter tuning (Grid, Bayesian)','Ensemble methods (XGBoost, Random Forest)','Scikit-learn mastery'] },
+      { title: 'Visualization & Communication', items: ['Matplotlib & Seaborn','Plotly & interactive visualizations','Tableau or Power BI','Data storytelling & narrative','Audience-driven chart design','Streamlit for data apps'] },
+      { title: 'Advanced & Deployment', items: ['Deep learning basics (TensorFlow/PyTorch)','Time series forecasting (ARIMA, Prophet)','NLP fundamentals','MLOps & model deployment','A/B testing & experimentation','Causal inference & uplift modeling'] }
+    ]
+  },
+  {
+    id: 'mlai', label: 'ML / AI Engineer', icon: '🤖', color: '#818cf8',
+    desc: 'Build intelligent systems and production-ready AI products',
+    phases: [
+      { title: 'Foundations', items: ['Python for ML (NumPy, Pandas, SciPy)','Linear algebra & matrix calculus','Probability & statistics for ML','Information theory & entropy','Algorithm complexity (Big-O)','Scientific computing & visualization'] },
+      { title: 'Classical Machine Learning', items: ['Linear & logistic regression','Decision trees & random forests','Support Vector Machines (SVM)','Clustering (k-means, DBSCAN, GMM)','Dimensionality reduction (PCA, UMAP, t-SNE)','Model evaluation metrics & selection'] },
+      { title: 'Deep Learning', items: ['Neural network fundamentals & backprop','CNNs for computer vision','RNNs, LSTMs & GRUs for sequences','Attention mechanism & Transformers','PyTorch framework in depth','TensorFlow & Keras'] },
+      { title: 'LLMs & Generative AI', items: ['Transformer architecture deep dive','Fine-tuning LLMs (LoRA, QLoRA, PEFT)','Prompt engineering techniques','RAG (Retrieval-Augmented Generation)','LangChain, LlamaIndex & agentic AI','Diffusion models & image generation'] },
+      { title: 'MLOps & Production', items: ['Experiment tracking (MLflow, Weights & Biases)','Model versioning & registry','Model serving (FastAPI, TorchServe, Triton)','Feature stores (Feast, Tecton)','Data pipelines (Airflow, Prefect, ZenML)','Monitoring model drift & data quality'] },
+      { title: 'Specialized Domains', items: ['Computer vision (YOLO, SAM, CLIP)','NLP & speech recognition (Whisper)','Reinforcement learning (PPO, DQN, SAC)','Graph neural networks','AI safety & alignment basics','Multimodal AI (vision + language)'] }
+    ]
+  },
+  {
+    id: 'cybersecurity', label: 'Cybersecurity Engineer', icon: '🛡️', color: '#f87171',
+    desc: 'Protect systems, networks and applications from modern threats',
+    phases: [
+      { title: 'Foundations', items: ['Networking fundamentals (OSI, TCP/IP)','Linux & Windows security internals','Cryptography basics (symmetric, asymmetric, hashing)','CIA triad & security principles','Command line proficiency','Programming (Python, Bash, PowerShell)'] },
+      { title: 'Offensive Security', items: ['Penetration testing methodology (PTES)','Reconnaissance & OSINT techniques','Web app hacking (OWASP Top 10)','Network scanning (Nmap, Wireshark)','Exploitation frameworks (Metasploit)','CTF competitions & Hack The Box'] },
+      { title: 'Defensive Security', items: ['Firewall & IDS/IPS configuration','SIEM tools (Splunk, QRadar, ELK)','Threat intelligence & threat hunting','Vulnerability management lifecycle','Incident response planning & playbooks','Digital forensics & log analysis'] },
+      { title: 'Application Security', items: ['Secure code review practices','SAST & DAST tools (Semgrep, Burp Suite)','API security testing','Auth/authz flaws & remediation','Supply chain security (SCA, SBOM)','DevSecOps pipeline integration'] },
+      { title: 'Cloud & Infrastructure Security', items: ['Cloud security posture management (CSPM)','IAM & least privilege principles','Secrets management (HashiCorp Vault)','Container & Kubernetes security (RBAC)','Network micro-segmentation','Zero trust architecture'] },
+      { title: 'Certifications & Career', items: ['CompTIA Security+ / Network+','CEH (Certified Ethical Hacker)','OSCP (Offensive Security Certified Professional)','CISSP for senior security roles','Bug bounty hunting (HackerOne, Bugcrowd)','Building a home security lab'] }
+    ]
+  },
+  {
+    id: 'cloud', label: 'Cloud Architect', icon: '☁️', color: '#22d3ee',
+    desc: 'Design scalable, resilient and cost-effective cloud infrastructure',
+    phases: [
+      { title: 'Cloud Fundamentals', items: ['IaaS, PaaS & SaaS service models','AWS, GCP & Azure core services overview','Global infrastructure (regions, AZs, edge)','Shared responsibility model','Cloud pricing, billing & cost optimization','CLI tools & cloud SDKs'] },
+      { title: 'Compute & Storage', items: ['Virtual machines (EC2, Compute Engine, VMs)','Container services (ECS/EKS, GKE, AKS)','Serverless (Lambda, Cloud Functions, Azure Functions)','Object storage (S3, GCS, Azure Blob)','Block & file storage options','CDN & edge computing (CloudFront, Fastly)'] },
+      { title: 'Networking', items: ['VPC design & subnet architecture','Load balancers & API gateways','DNS management (Route 53, Cloud DNS)','VPN, Direct Connect & ExpressRoute','Network security groups & ACLs','Service mesh & traffic management'] },
+      { title: 'Infrastructure as Code', items: ['Terraform (HCL) fundamentals & modules','Pulumi (code-first IaC)','AWS CloudFormation & CDK','Ansible for configuration management','GitOps & IaC workflows','Policy as code (OPA, Sentinel)'] },
+      { title: 'Architecture Patterns', items: ['High availability & fault tolerance design','Auto-scaling (horizontal & vertical)','Multi-region & multi-AZ deployments','Disaster recovery (RTO/RPO planning)','Event-driven & serverless architecture','Microservices on cloud platforms'] },
+      { title: 'Certifications & Advanced', items: ['AWS Solutions Architect (SAA / SAP)','GCP Professional Cloud Architect','Azure Solutions Architect (AZ-305)','FinOps & cloud cost optimization','Well-Architected Framework reviews','Compliance & governance (SOC2, ISO 27001)'] }
+    ]
+  },
+  {
+    id: 'gamedev', label: 'Game Developer', icon: '🎮', color: '#4ade80',
+    desc: 'Create immersive, interactive games across platforms',
+    phases: [
+      { title: 'Core Programming', items: ['C++ fundamentals & memory management','C# for Unity development','GDScript for Godot engine','OOP & design patterns for games','Data structures & algorithms for games','Version control for large game projects'] },
+      { title: 'Game Engine', items: ['Unity or Unreal Engine 5 or Godot','Scene graph & game object hierarchy','Physics engine & collision detection','Input system design (keyboard, gamepad, touch)','Spatial audio & FMOD integration','UI system (HUD, menus, inventory, dialogue)'] },
+      { title: 'Graphics & Rendering', items: ['2D sprites, tilemaps & atlases','3D modeling pipeline & asset import','Shader programming (HLSL/GLSL/ShaderGraph)','Lighting, baked GI & real-time shadows','Particle systems & VFX graphs','Post-processing effects & color grading'] },
+      { title: 'Game Systems', items: ['Game loop, fixed update & delta time','Entity-Component System (ECS/DOTS)','AI & pathfinding (A*, NavMesh, behavior trees)','Save & checkpoint systems','Procedural content generation','Finite state machines & animation controllers'] },
+      { title: 'Multiplayer & Networking', items: ['Client-server vs peer-to-peer architecture','UDP vs TCP in game networking','Lag compensation & client-side prediction','Lobby, matchmaking & session management','Game state synchronization & rollback','Anti-cheat mechanisms'] },
+      { title: 'Publishing & Business', items: ['Platform publishing (Steam, consoles, App Store)','Performance profiling & optimization','Playtesting & game feel iteration','Monetization models (F2P, premium, DLC)','Game analytics & player retention','Community building & marketing'] }
+    ]
+  },
+  {
+    id: 'blockchain', label: 'Blockchain Developer', icon: '⛓️', color: '#e879f9',
+    desc: 'Build decentralized applications and Web3 protocols',
+    phases: [
+      { title: 'Blockchain Basics', items: ['How blockchain & distributed ledgers work','Cryptographic hashing (SHA-256, Keccak)','Public/private key cryptography','Consensus mechanisms (PoW, PoS, DPoS)','Wallets, addresses & transaction lifecycle','Bitcoin & Ethereum architecture comparison'] },
+      { title: 'Smart Contracts', items: ['Solidity programming language','Ethereum Virtual Machine (EVM) internals','Smart contract design patterns (proxy, factory)','Security vulnerabilities (reentrancy, overflow, flash loans)','Testing with Hardhat & Foundry','OpenZeppelin library & audited standards'] },
+      { title: 'DeFi & Token Standards', items: ['ERC-20 token standard','ERC-721 & ERC-1155 NFT standards','Decentralized exchanges (DEX) mechanics','Lending & borrowing protocols (Aave, Compound)','AMM & liquidity pools (Uniswap v2/v3)','DAO governance, voting & tokenomics'] },
+      { title: 'Web3 Frontend', items: ['Ethers.js & Viem libraries','Wallet connection (MetaMask, WalletConnect v2)','IPFS & decentralized storage (Arweave)','The Graph indexing protocol & subgraphs','Next.js for dApps','Wagmi hooks & React Query'] },
+      { title: 'Layer 2 & Scaling', items: ['Optimistic rollups (Optimism, Arbitrum)','ZK rollups (zkSync, StarkNet, Polygon zkEVM)','Polygon PoS & sidechains','Cross-chain bridges & messaging (LayerZero)','State channels & payment channels','EIPs, protocol upgrades & governance'] },
+      { title: 'Advanced & Career', items: ['Smart contract auditing methodology','MEV (Maximal Extractable Value) concepts','Zero-knowledge proofs (ZKP, SNARKs, STARKs)','Solana development with Rust & Anchor','Move language (Sui, Aptos)','Protocol design, whitepaper writing & fundraising'] }
+    ]
+  },
+  {
+    id: 'qa', label: 'QA Engineer', icon: '🔬', color: '#2dd4bf',
+    desc: 'Ensure software quality through systematic automated testing',
+    phases: [
+      { title: 'Testing Fundamentals', items: ['Software testing lifecycle (STLC)','Test types (unit, integration, E2E, regression)','Test case design (equivalence, boundary value analysis)','Bug lifecycle, severity & priority classification','Test planning, strategy & estimation','Quality metrics, KPIs & reporting'] },
+      { title: 'Manual Testing', items: ['Functional & exploratory testing','Usability & UX heuristic evaluation','Cross-browser & device matrix testing','API testing with Postman / Insomnia','Mobile testing strategies','Effective bug reporting & documentation'] },
+      { title: 'Test Automation', items: ['Selenium WebDriver fundamentals','Playwright (modern web automation)','Cypress for frontend testing','Appium for mobile automation','Page Object Model (POM) design pattern','Data-driven & keyword-driven testing'] },
+      { title: 'API & Performance Testing', items: ['REST & GraphQL API testing','Contract testing with Pact','Database validation & integrity testing','Load & stress testing (JMeter, k6, Gatling)','Performance baseline & benchmarking','Security testing basics (OWASP, Zap)'] },
+      { title: 'DevOps & CI/CD Integration', items: ['Git workflows for QA teams','Integrating tests in CI/CD pipelines','GitHub Actions / Jenkins / GitLab CI','Test reporting (Allure, Report Portal)','Shift-left testing approach','Docker for isolated test environments'] },
+      { title: 'Advanced QA', items: ['Performance engineering & SLO validation','Chaos engineering & resilience testing','Accessibility testing (WCAG 2.1 / 2.2)','AI-assisted testing tools (Testim, Mabl)','Microservices & contract testing strategy','ISTQB certification path'] }
+    ]
+  }
+];
+
+/* ─── STORAGE (localStorage) ─────────────────────────────────────────────── */
+const loadProg = (id) => {
+  try { return new Set(JSON.parse(localStorage.getItem('drm:' + id) || '[]')); }
+  catch { return new Set(); }
+};
+const saveProg = (id, set) => {
+  try { localStorage.setItem('drm:' + id, JSON.stringify([...set])); } catch {}
+};
+const loadAllProg = () => {
+  const all = {};
+  RM.forEach(rm => { all[rm.id] = loadProg(rm.id); });
+  return all;
+};
+
+/* ─── PROGRESS RING ──────────────────────────────────────────────────────── */
+const Ring = ({ pct, color, size = 52, sw = 3.5 }) => {
+  const r = (size - sw) / 2;
+  const circ = 2 * Math.PI * r;
+  return React.createElement('svg', { width: size, height: size, style: { transform: 'rotate(-90deg)', flexShrink: 0 } },
+    React.createElement('circle', { cx: size/2, cy: size/2, r, fill: 'none', stroke: 'rgba(255,255,255,0.06)', strokeWidth: sw }),
+    React.createElement('circle', { cx: size/2, cy: size/2, r, fill: 'none', stroke: color, strokeWidth: sw,
+      strokeDasharray: circ, strokeDashoffset: circ * (1 - pct / 100), strokeLinecap: 'round',
+      style: { transition: 'stroke-dashoffset .75s cubic-bezier(.4,0,.2,1)' } })
+  );
+};
+
+/* ─── HOME VIEW ──────────────────────────────────────────────────────────── */
+const Home = ({ prog, onSelect }) => {
+  const [q, setQ]     = useState('');
+  const [tab, setTab] = useState('all');
+
+  const getPct = useCallback((id) => {
+    const rm = RM.find(r => r.id === id);
+    if (!rm) return 0;
+    const tot = rm.phases.reduce((a, p) => a + p.items.length, 0);
+    return tot ? Math.round((prog[id]?.size || 0) / tot * 100) : 0;
+  }, [prog]);
+
+  const totItems     = useMemo(() => RM.reduce((a, rm) => a + rm.phases.reduce((b, p) => b + p.items.length, 0), 0), []);
+  const totDone      = useMemo(() => Object.values(prog).reduce((a, s) => a + (s?.size || 0), 0), [prog]);
+  const activeTracks = useMemo(() => RM.filter(rm => (prog[rm.id]?.size || 0) > 0).length, [prog]);
+  const overallPct   = totItems ? Math.round(totDone / totItems * 100) : 0;
+
+  const shown = RM.filter(rm => {
+    const match = !q || rm.label.toLowerCase().includes(q.toLowerCase()) || rm.desc.toLowerCase().includes(q.toLowerCase());
+    if (!match) return false;
+    const p = getPct(rm.id);
+    if (tab === 'new')    return p === 0;
+    if (tab === 'active') return p > 0 && p < 100;
+    if (tab === 'done')   return p === 100;
+    return true;
+  });
+
+  const tabs = [['all','All Tracks'],['new','Not Started'],['active','In Progress'],['done','Completed']];
+
+  const e = React.createElement;
+  return e('div', { style: { minHeight: '100vh', background: '#07080f' } },
+    /* bg grid */
+    e('div', { style: { position: 'fixed', inset: 0, backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.04) 1px, transparent 0)', backgroundSize: '40px 40px', pointerEvents: 'none', zIndex: 0 } }),
+
+    e('div', { style: { position: 'relative', zIndex: 1, maxWidth: 1200, margin: '0 auto', padding: '44px 24px 100px' } },
+
+      /* ── Header ── */
+      e('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 24, marginBottom: 36 } },
+        e('div', null,
+          e('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 } },
+            e('div', { style: { display: 'flex', gap: 4 } },
+              ['#38bdf8','#a78bfa','#34d399'].map((c, i) =>
+                e('div', { key: i, style: { width: 6, height: 6, borderRadius: '50%', background: c, boxShadow: `0 0 8px ${c}`, animation: 'glow 2s ease infinite', animationDelay: `${i * 0.4}s` } })
+              )
+            ),
+            e('span', { style: { fontSize: 11, color: '#3d5070', letterSpacing: '0.15em', textTransform: 'uppercase', fontWeight: 700 } }, 'Developer Learning Hub')
+          ),
+          e('h1', { style: { fontSize: 'clamp(28px,4.5vw,54px)', fontWeight: 900, lineHeight: 1.05, marginBottom: 14 } },
+            e('span', { style: { background: 'linear-gradient(135deg,#e2e8f0 10%,#94a3b8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' } }, 'Master Every'),
+            e('br'),
+            e('span', { style: { background: 'linear-gradient(135deg,#38bdf8 0%,#a78bfa 50%,#34d399 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' } }, 'Developer Track')
+          ),
+          e('p', { style: { color: '#4a5a76', fontSize: 16, maxWidth: 500, lineHeight: 1.6 } },
+            '12 complete roadmaps. Check off skills as you learn them. Progress saved automatically.'
+          )
+        ),
+
+        /* stats */
+        e('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap' } },
+          [
+            { label: 'Skills Done',      v: totDone,        sub: `of ${totItems}`,    c: '#38bdf8' },
+            { label: 'Active Tracks',    v: activeTracks,   sub: `of ${RM.length}`,   c: '#a78bfa' },
+            { label: 'Overall Progress', v: overallPct+'%', sub: 'across all tracks', c: '#34d399' }
+          ].map((s, i) =>
+            e('div', { key: i, style: { background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 18, padding: '16px 20px', textAlign: 'center', minWidth: 120 } },
+              e('div', { style: { fontSize: 26, fontWeight: 900, color: s.c, fontFamily: "'Space Mono',monospace", letterSpacing: '-0.03em' } }, s.v),
+              e('div', { style: { fontSize: 11, color: '#3d5070', marginTop: 3, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' } }, s.label),
+              e('div', { style: { fontSize: 10, color: '#2a3850', marginTop: 2 } }, s.sub)
+            )
+          )
+        )
+      ),
+
+      /* global progress bar */
+      e('div', { style: { background: 'rgba(255,255,255,0.04)', height: 3, borderRadius: 2, overflow: 'hidden', marginBottom: 8 } },
+        e('div', { style: { height: '100%', width: `${overallPct}%`, background: 'linear-gradient(90deg,#38bdf8,#a78bfa,#34d399)', transition: 'width 1.2s cubic-bezier(.4,0,.2,1)', borderRadius: 2 } })
+      ),
+      e('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: 32 } },
+        e('span', { style: { fontSize: 11, color: '#3d5070' } }, `${totDone} skills completed`),
+        e('span', { style: { fontSize: 11, color: '#3d5070', fontFamily: "'Space Mono',monospace" } }, `${overallPct}%`)
+      ),
+
+      /* controls */
+      e('div', { style: { display: 'flex', gap: 10, marginBottom: 28, flexWrap: 'wrap' } },
+        e('div', { style: { flex: 1, minWidth: 200, position: 'relative' } },
+          e('svg', { style: { position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', opacity: 0.4 }, width: 15, height: 15, viewBox: '0 0 15 15', fill: 'none' },
+            e('circle', { cx: 6, cy: 6, r: 4.5, stroke: '#94a3b8', strokeWidth: 1.5 }),
+            e('path',   { d: 'M10 10L13 13', stroke: '#94a3b8', strokeWidth: 1.5, strokeLinecap: 'round' })
+          ),
+          e('input', { value: q, onChange: ev => setQ(ev.target.value), placeholder: 'Search roadmaps…',
+            style: { width: '100%', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: '11px 14px 11px 38px', color: '#e2e8f0', fontSize: 14 } })
+        ),
+        tabs.map(([v, l]) =>
+          e('button', { key: v, onClick: () => setTab(v),
+            style: { padding: '11px 18px', borderRadius: 12, border: '1px solid', cursor: 'pointer', transition: 'all .15s',
+              borderColor:  tab === v ? 'rgba(99,179,237,.4)' : 'rgba(255,255,255,0.07)',
+              background:   tab === v ? 'rgba(56,189,248,.1)'  : 'transparent',
+              color:        tab === v ? '#38bdf8' : '#4a5a76',
+              fontSize: 13, fontWeight: tab === v ? 600 : 500 } }, l)
+        )
+      ),
+
+      /* card grid */
+      e('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(290px,1fr))', gap: 14 } },
+        shown.map((rm, i) => {
+          const pct = getPct(rm.id);
+          const done = prog[rm.id]?.size || 0;
+          const tot  = rm.phases.reduce((a, p) => a + p.items.length, 0);
+          const hp   = pct > 0;
+          return e('div', { key: rm.id, className: 'fu', onClick: () => onSelect(rm),
+            style: { background: 'rgba(255,255,255,0.025)', border: `1px solid ${hp ? rm.color+'28' : 'rgba(255,255,255,0.06)'}`,
+              borderRadius: 20, padding: 22, cursor: 'pointer', animationDelay: `${i*0.04}s`,
+              boxShadow: hp ? `0 0 0 1px ${rm.color}12, 0 8px 32px ${rm.color}08` : 'none',
+              transition: 'all .22s ease', position: 'relative', overflow: 'hidden' },
+            onMouseEnter: ev => { ev.currentTarget.style.borderColor = rm.color+'50'; ev.currentTarget.style.transform = 'translateY(-5px)'; ev.currentTarget.style.boxShadow = `0 16px 48px ${rm.color}18, 0 0 0 1px ${rm.color}30`; ev.currentTarget.style.background = 'rgba(255,255,255,0.04)'; },
+            onMouseLeave: ev => { ev.currentTarget.style.borderColor = hp ? rm.color+'28' : 'rgba(255,255,255,0.06)'; ev.currentTarget.style.transform = 'none'; ev.currentTarget.style.boxShadow = hp ? `0 0 0 1px ${rm.color}12, 0 8px 32px ${rm.color}08` : 'none'; ev.currentTarget.style.background = 'rgba(255,255,255,0.025)'; } },
+
+            /* top accent line */
+            e('div', { style: { position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: `linear-gradient(90deg,${rm.color}00,${rm.color}${pct>0?'80':'30'},${rm.color}00)` } }),
+
+            /* card header */
+            e('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 } },
+              e('div', { style: { display: 'flex', alignItems: 'center', gap: 12 } },
+                e('div', { style: { width: 46, height: 46, borderRadius: 14, background: rm.color+'18', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, border: `1px solid ${rm.color}30`, flexShrink: 0 } }, rm.icon),
+                e('div', null,
+                  e('div', { style: { fontWeight: 700, fontSize: 15, color: '#dde4f0', marginBottom: 3 } }, rm.label),
+                  e('div', { style: { fontSize: 11, color: rm.color, fontFamily: "'Space Mono',monospace", fontWeight: 700, opacity: 0.9 } }, `${done}/${tot} skills`)
+                )
+              ),
+              e('div', { style: { position: 'relative', flexShrink: 0 } },
+                e(Ring, { pct, color: rm.color, size: 50, sw: 3.5 }),
+                e('div', { style: { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700, color: rm.color, fontFamily: "'Space Mono',monospace" } }, `${pct}%`)
+              )
+            ),
+
+            e('p', { style: { fontSize: 13, color: '#4a5a76', marginBottom: 14, lineHeight: 1.55 } }, rm.desc),
+
+            /* main bar */
+            e('div', { style: { height: 3, background: 'rgba(255,255,255,0.05)', borderRadius: 2, overflow: 'hidden', marginBottom: 10 } },
+              e('div', { style: { height: '100%', width: `${pct}%`, background: rm.color, transition: 'width .7s ease', boxShadow: pct > 0 ? `0 0 8px ${rm.color}70` : 'none' } })
+            ),
+
+            /* phase mini bars */
+            e('div', { style: { display: 'flex', gap: 3 } },
+              rm.phases.map((p, pi) => {
+                const pd = p.items.filter((_, ii) => prog[rm.id]?.has(`${pi}-${ii}`)).length;
+                const pp = pd / p.items.length;
+                return e('div', { key: pi, style: { flex: 1, height: 2, borderRadius: 1, transition: 'background .4s',
+                  background: pp >= 1 ? rm.color : pp > 0 ? rm.color+'55' : 'rgba(255,255,255,0.06)' } });
+              })
+            )
+          );
+        }),
+
+        shown.length === 0 && e('div', { style: { gridColumn: '1/-1', textAlign: 'center', padding: '64px 0', color: '#2a3850' } },
+          e('div', { style: { fontSize: 36, marginBottom: 12 } }, '🔍'),
+          e('div', { style: { fontSize: 15, fontWeight: 500 } }, 'No roadmaps match your filter'),
+          e('div', { style: { fontSize: 13, marginTop: 6, color: '#1e2a3a' } }, 'Try a different search or filter')
+        )
+      )
+    )
+  );
+};
+
+/* ─── DETAIL VIEW ────────────────────────────────────────────────────────── */
+const Detail = ({ rm, prog, onToggle, onMarkAll, onBack }) => {
+  const [open, setOpen] = useState(new Set([0]));
+  const tot  = rm.phases.reduce((a, p) => a + p.items.length, 0);
+  const done = prog?.size || 0;
+  const pct  = tot ? Math.round(done / tot * 100) : 0;
+
+  const togglePhase = (i) => {
+    const s = new Set(open);
+    s.has(i) ? s.delete(i) : s.add(i);
+    setOpen(s);
+  };
+
+  const e = React.createElement;
+  return e('div', { style: { height: '100vh', display: 'flex', flexDirection: 'column', background: '#07080f' } },
+
+    /* sticky header */
+    e('div', { style: { background: 'rgba(7,8,15,0.92)', borderBottom: '1px solid rgba(255,255,255,0.06)', padding: '16px 24px', backdropFilter: 'blur(24px)', flexShrink: 0, zIndex: 10 } },
+      e('div', { style: { maxWidth: 860, margin: '0 auto' } },
+        e('div', { style: { display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 } },
+
+          e('button', { onClick: onBack,
+            style: { background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)', borderRadius: 10, padding: '8px 16px', color: '#4a5a76', fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, transition: 'color .15s' },
+            onMouseEnter: ev => ev.currentTarget.style.color = '#94a3b8',
+            onMouseLeave: ev => ev.currentTarget.style.color = '#4a5a76' },
+            e('span', { style: { fontSize: 16, lineHeight: 1 } }, '←'), ' All Roadmaps'
+          ),
+
+          e('div', { style: { display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 } },
+            e('div', { style: { width: 38, height: 38, borderRadius: 12, background: rm.color+'1e', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, border: `1px solid ${rm.color}35`, flexShrink: 0 } }, rm.icon),
+            e('div', { style: { flex: 1, minWidth: 0 } },
+              e('div', { style: { fontWeight: 700, fontSize: 17, color: '#dde4f0' } }, rm.label),
+              e('div', { style: { fontSize: 12, color: '#3d5070' } }, `${done} of ${tot} skills · ${rm.phases.length} phases`)
+            )
+          ),
+
+          e('div', { style: { position: 'relative', flexShrink: 0 } },
+            e(Ring, { pct, color: rm.color, size: 46, sw: 3 }),
+            e('div', { style: { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700, color: rm.color, fontFamily: "'Space Mono',monospace" } }, `${pct}%`)
+          )
+        ),
+        /* progress bar */
+        e('div', { style: { height: 2, background: 'rgba(255,255,255,0.05)', borderRadius: 1, overflow: 'hidden' } },
+          e('div', { style: { height: '100%', width: `${pct}%`, background: rm.color, transition: 'width .6s ease', boxShadow: `0 0 12px ${rm.color}90` } })
+        )
+      )
+    ),
+
+    /* scrollable body */
+    e('div', { style: { flex: 1, overflowY: 'auto', padding: '24px 24px 80px' } },
+      e('div', { style: { maxWidth: 860, margin: '0 auto' } },
+
+        rm.phases.map((phase, pi) => {
+          const isOpen = open.has(pi);
+          const pd     = phase.items.filter((_, ii) => prog?.has(`${pi}-${ii}`)).length;
+          const pp     = phase.items.length ? Math.round(pd / phase.items.length * 100) : 0;
+          const allDone = pd === phase.items.length;
+
+          return e('div', { key: pi, className: 'fu', style: { marginBottom: 10, animationDelay: `${pi * 0.05}s` } },
+
+            /* phase header */
+            e('div', { onClick: () => togglePhase(pi),
+              style: { display: 'flex', alignItems: 'center', gap: 14, padding: '14px 18px',
+                background: isOpen ? `${rm.color}0c` : 'rgba(255,255,255,0.025)',
+                border: `1px solid ${isOpen ? rm.color+'35' : 'rgba(255,255,255,0.07)'}`,
+                borderRadius: isOpen ? '14px 14px 0 0' : 14, cursor: 'pointer', transition: 'all .2s', userSelect: 'none' } },
+
+              /* number bubble */
+              e('div', { style: { width: 32, height: 32, borderRadius: 10, flexShrink: 0,
+                background: pp === 100 ? rm.color : pp > 0 ? rm.color+'20' : 'rgba(255,255,255,0.05)',
+                border: `1px solid ${pp > 0 ? rm.color+'50' : 'rgba(255,255,255,0.08)'}`,
+                display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .3s' } },
+                pp === 100
+                  ? e('svg', { width: 13, height: 10, viewBox: '0 0 13 10', fill: 'none' }, e('path', { d: 'M1 5L4.5 8.5L12 1', stroke: '#07080f', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }))
+                  : e('span', { style: { fontSize: 11, fontWeight: 700, color: pp > 0 ? rm.color : '#3d5070', fontFamily: "'Space Mono',monospace" } }, String(pi + 1).padStart(2, '0'))
+              ),
+
+              e('div', { style: { flex: 1, minWidth: 0 } },
+                e('div', { style: { fontWeight: 600, fontSize: 14, color: isOpen ? '#dde4f0' : '#94a3b8', transition: 'color .15s' } }, phase.title),
+                e('div', { style: { fontSize: 12, color: '#3d5070', marginTop: 2 } }, `${pd} of ${phase.items.length} skills completed`)
+              ),
+
+              e('div', { style: { display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 } },
+                e('div', { style: { width: 70, height: 3, background: 'rgba(255,255,255,0.06)', borderRadius: 2, overflow: 'hidden' } },
+                  e('div', { style: { height: '100%', width: `${pp}%`, background: rm.color, transition: 'width .4s ease' } })
+                ),
+                e('span', { style: { fontSize: 11, fontWeight: 700, color: pp > 0 ? rm.color : '#3d5070', fontFamily: "'Space Mono',monospace", minWidth: 32, textAlign: 'right' } }, `${pp}%`),
+                e('svg', { style: { color: '#2a3850', transition: 'transform .2s', transform: isOpen ? 'rotate(180deg)' : 'none', flexShrink: 0 }, width: 10, height: 10, viewBox: '0 0 10 10', fill: 'none' },
+                  e('path', { d: 'M2 3.5L5 6.5L8 3.5', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }))
+              )
+            ),
+
+            /* phase body */
+            isOpen && e('div', { style: { background: 'rgba(255,255,255,0.015)', border: `1px solid ${rm.color}22`, borderTop: 'none', borderRadius: '0 0 14px 14px', padding: '8px 12px 12px' } },
+              phase.items.map((item, ii) => {
+                const key = `${pi}-${ii}`;
+                const chk = prog?.has(key);
+                return e('div', { key: ii, onClick: () => onToggle(key),
+                  style: { display: 'flex', alignItems: 'center', gap: 12, padding: '9px 10px', borderRadius: 10, cursor: 'pointer', transition: 'background .12s' },
+                  onMouseEnter: ev => ev.currentTarget.style.background = 'rgba(255,255,255,0.04)',
+                  onMouseLeave: ev => ev.currentTarget.style.background = 'transparent' },
+
+                  e('div', { style: { width: 20, height: 20, borderRadius: 6, flexShrink: 0,
+                    border: `1.5px solid ${chk ? rm.color : 'rgba(255,255,255,0.12)'}`,
+                    background: chk ? rm.color : 'transparent',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    transition: 'all .22s cubic-bezier(.34,1.56,.64,1)',
+                    boxShadow: chk ? `0 0 12px ${rm.color}55` : 'none' } },
+                    chk && e('svg', { width: 10, height: 8, viewBox: '0 0 10 8', fill: 'none', className: 'pop' },
+                      e('path', { d: 'M1 4L3.5 6.5L9 1', stroke: '#07080f', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }))
+                  ),
+
+                  e('span', { style: { fontSize: 14, color: chk ? '#3d5070' : '#c4cedf', textDecoration: chk ? 'line-through' : 'none', textDecorationColor: '#2a3850', transition: 'all .2s', flex: 1, lineHeight: 1.4 } }, item),
+                  chk && e('span', { style: { fontSize: 10, color: rm.color+'70', fontFamily: "'Space Mono',monospace", flexShrink: 0 } }, 'done')
+                );
+              }),
+
+              /* mark all */
+              e('div', { style: { display: 'flex', justifyContent: 'flex-end', paddingTop: 10, marginTop: 6, borderTop: '1px solid rgba(255,255,255,0.04)' } },
+                e('button', {
+                  onClick: ev => { ev.stopPropagation(); onMarkAll(rm.id, pi, phase.items.length, !allDone); },
+                  style: { fontSize: 12, color: rm.color, background: rm.color+'18', border: `1px solid ${rm.color}30`, borderRadius: 8, padding: '6px 14px', cursor: 'pointer', fontWeight: 600, transition: 'background .15s' },
+                  onMouseEnter: ev => ev.currentTarget.style.background = rm.color+'28',
+                  onMouseLeave: ev => ev.currentTarget.style.background = rm.color+'18' },
+                  allDone ? '✕ Unmark all' : '✓ Mark all done'
+                )
+              )
+            )
+          );
+        }),
+
+        /* completion banner */
+        pct === 100 && e('div', { className: 'fu', style: { textAlign: 'center', padding: '52px 0 24px', marginTop: 8 } },
+          e('div', { style: { fontSize: 52, marginBottom: 14 } }, '🏆'),
+          e('div', { style: { fontSize: 28, fontWeight: 900, color: rm.color, marginBottom: 10 } }, 'Roadmap Complete!'),
+          e('div', { style: { color: '#3d5070', fontSize: 15, lineHeight: 1.6, maxWidth: 380, margin: '0 auto' } },
+            "You've mastered every skill in the ", e('strong', { style: { color: '#94a3b8' } }, rm.label), ' roadmap. Time to build something incredible.'
+          ),
+          e('button', { onClick: onBack,
+            style: { marginTop: 24, padding: '12px 28px', borderRadius: 12, background: rm.color+'20', border: `1px solid ${rm.color}40`, color: rm.color, fontSize: 14, fontWeight: 700, cursor: 'pointer', transition: 'all .15s' },
+            onMouseEnter: ev => ev.currentTarget.style.background = rm.color+'35',
+            onMouseLeave: ev => ev.currentTarget.style.background = rm.color+'20' },
+            'Explore Other Roadmaps →'
+          )
+        )
+      )
+    )
+  );
+};
+
+/* ─── APP ROOT ───────────────────────────────────────────────────────────── */
+function App() {
+  const [prog, setProg] = useState(() => loadAllProg());
+  const [cur,  setCur]  = useState(null);
+
+  const toggle = useCallback((rmId, key) => {
+    const s = new Set(prog[rmId] || new Set());
+    s.has(key) ? s.delete(key) : s.add(key);
+    setProg(p => ({ ...p, [rmId]: s }));
+    saveProg(rmId, s);
+  }, [prog]);
+
+  const markAll = useCallback((rmId, pi, count, mark) => {
+    const s = new Set(prog[rmId] || new Set());
+    for (let ii = 0; ii < count; ii++) {
+      const k = `${pi}-${ii}`;
+      mark ? s.add(k) : s.delete(k);
+    }
+    setProg(p => ({ ...p, [rmId]: s }));
+    saveProg(rmId, s);
+  }, [prog]);
+
+  if (cur) {
+    return React.createElement(Detail, {
+      rm: cur,
+      prog: prog[cur.id],
+      onToggle: k => toggle(cur.id, k),
+      onMarkAll: markAll,
+      onBack: () => setCur(null)
+    });
+  }
+
+  return React.createElement(Home, { prog, onSelect: setCur });
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
